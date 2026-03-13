@@ -14,56 +14,74 @@ namespace WpfApp4
             InitializeComponent();
         }
 
-        private Point GetEllipseLocalCenter()
+        private Point GetLocalCenter(System.Windows.FrameworkElement element)
         {
-            if (TargetEllipse == null)
+            if (element == null)
                 return new Point();
 
-            double centerX = TargetEllipse.Width / 2.0;
-            double centerY = TargetEllipse.Height / 2.0;
+            double width = element.Width;
+            double height = element.Height;
+
+            double centerX = width / 2.0;
+            double centerY = height / 2.0;
             return new Point(centerX, centerY);
         }
 
-        private Point LocalToWindow(Point localPoint)
+        private Point LocalToWindow(System.Windows.FrameworkElement element, Point localPoint)
         {
-            if (TargetEllipse == null)
+            if (element == null)
                 return new Point();
 
-            GeneralTransform transform = TargetEllipse.TransformToAncestor(this);
+            GeneralTransform transform = element.TransformToAncestor(this);
             return transform.Transform(localPoint);
         }
 
-        private Point WindowToLocal(Point windowPoint)
+        private string GetElementInfo(string name, System.Windows.FrameworkElement element)
         {
-            if (TargetEllipse == null)
-                return new Point();
+            if (element == null)
+                return $"{name}: элемент не найден\n\n";
 
-            GeneralTransform toWindow = TargetEllipse.TransformToAncestor(this);
-            GeneralTransform fromWindow = toWindow.Inverse;
-            if (fromWindow == null)
-                return new Point(double.NaN, double.NaN);
+            Point localCenter = GetLocalCenter(element);
+            Point windowCenter = LocalToWindow(element, localCenter);
 
-            return fromWindow.Transform(windowPoint);
+            return
+                $"{name}:\n" +
+                $"  Локальный центр: X = {localCenter.X:F2}, Y = {localCenter.Y:F2}\n" +
+                $"  Центр в окне:    X = {windowCenter.X:F2}, Y = {windowCenter.Y:F2}\n\n";
         }
 
         private void ShowCoordsButton_Click(object sender, RoutedEventArgs e)
         {
-            Point localCenter = GetEllipseLocalCenter();
-            Point windowCenter = LocalToWindow(localCenter);
-            Point mouseInWindow = Mouse.GetPosition(this);
-            Point mouseInLocal = WindowToLocal(mouseInWindow);
+            string message =
+                GetElementInfo("Прямоугольник вокруг (0,0)", RectOrigin) +
+                GetElementInfo("Прямоугольник вокруг центра", RectCenter) +
+                GetElementInfo("Ellipse", TargetEllipse);
+
+            MessageBox.Show(message, "Координаты фигур", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        private void Button_Click(object sender, RoutedEventArgs e)
+        {
+            if (TargetEllipse == null)
+                return;
+
+            Point oldCenterWindow = LocalToWindow(TargetEllipse, GetLocalCenter(TargetEllipse));
+
+            TargetEllipse.Width += 20;
+
+            Point newCenterWindow = LocalToWindow(TargetEllipse, GetLocalCenter(TargetEllipse));
 
             string message =
-                "Локальные координаты центра Ellipse:\n" +
-                $"  X = {localCenter.X:F2}, Y = {localCenter.Y:F2}\n\n" +
-                "Координаты этого центра в системе окна:\n" +
-                $"  X = {windowCenter.X:F2}, Y = {windowCenter.Y:F2}\n\n" +
-                "Текущая позиция мыши (координаты окна):\n" +
-                $"  X = {mouseInWindow.X:F2}, Y = {mouseInWindow.Y:F2}\n\n" +
-                "Эта же точка в локальных координатах Ellipse:\n" +
-                $"  X = {mouseInLocal.X:F2}, Y = {mouseInLocal.Y:F2}";
+                "Размер Ellipse изменён неравномерно (увеличена ширина).\n" +
+                "Координата центра в окне изменилась:\n" +
+                $"  Старый центр: X = {oldCenterWindow.X:F2}, Y = {oldCenterWindow.Y:F2}\n" +
+                $"  Новый центр:  X = {newCenterWindow.X:F2}, Y = {newCenterWindow.Y:F2}\n\n" +
+                "Текущие координаты всех фигур:\n\n" +
+                GetElementInfo("Прямоугольник вокруг (0,0)", RectOrigin) +
+                GetElementInfo("Прямоугольник вокруг центра", RectCenter) +
+                GetElementInfo("Ellipse", TargetEllipse);
 
-            MessageBox.Show(message, "Координаты", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(message, "Изменение размера фигуры", MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }
 }

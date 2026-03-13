@@ -9,8 +9,8 @@
         Width="500" Height="400">
     <Grid>
         <Canvas x:Name="MainCanvas" Background="LightGray">
-            <!-- Прямоугольник, вращающийся вокруг (0,0) -->
-            <Rectangle Canvas.Left="100" Canvas.Top="100"
+            <Rectangle x:Name="RectOrigin"
+                       Canvas.Left="100" Canvas.Top="100"
                        Width="50" Height="50"
                        Fill="RoyalBlue" Opacity="0.5">
                 <Rectangle.RenderTransform>
@@ -18,8 +18,8 @@
                 </Rectangle.RenderTransform>
             </Rectangle>
 
-            <!-- Прямоугольник, вращающийся вокруг центра -->
-            <Rectangle Canvas.Left="200" Canvas.Top="100"
+            <Rectangle x:Name="RectCenter"
+                       Canvas.Left="200" Canvas.Top="100"
                        Width="50" Height="50"
                        Fill="Tomato" Opacity="0.5">
                 <Rectangle.RenderTransform>
@@ -27,7 +27,6 @@
                 </Rectangle.RenderTransform>
             </Rectangle>
 
-            <!-- Эллипс для демонстрации преобразований координат -->
             <Ellipse x:Name="TargetEllipse"
                      Canvas.Left="150" Canvas.Top="200"
                      Width="80" Height="50"
@@ -40,12 +39,16 @@
                 </Ellipse.RenderTransform>
             </Ellipse>
 
-            <!-- Кнопка для отображения координат -->
             <Button x:Name="ShowCoordsButton"
                     Width="220" Height="40"
                     Canvas.Left="20" Canvas.Top="20"
-                    Content="Показать координаты Ellipse"
+                    Content="Показать координаты всех фигур"
                     Click="ShowCoordsButton_Click" />
+            
+            <Button Content="Изменить размер Ellipse"
+                    Width="220" Height="40"
+                    Canvas.Left="260" Canvas.Top="20"
+                    Click="Button_Click" />
         </Canvas>
     </Grid>
 </Window>
